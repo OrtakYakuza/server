@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.Date;
 import java.util.List;
 import java.util.UUID;
 
@@ -43,6 +44,8 @@ public class UserService {
     newUser.setToken(UUID.randomUUID().toString());
     newUser.setStatus(UserStatus.OFFLINE);
     checkIfUserExists(newUser);
+    newUser.setCreationDate(newUser.getCreationDate() != null ? newUser.getCreationDate() : new Date()); // Ensure non-null creationDate
+
     // saves the given entity but data is only persisted in the database once
     // flush() is called
     newUser = userRepository.save(newUser);
@@ -76,4 +79,16 @@ public class UserService {
       throw new ResponseStatusException(HttpStatus.BAD_REQUEST, String.format(baseErrorMessage, "name", "is"));
     }
   }
-}
+
+    public User authenticateUser(String username, String password) {
+        User user = userRepository.findByUsername(username);
+
+        if (user == null || !user.getPassword().equals(password)) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid username or password.");
+        }
+
+        user.setStatus(UserStatus.ONLINE); // Update status to ONLINE after login
+        userRepository.saveAndFlush(user); // Flush to persist immediately
+
+        return user;
+    }}

@@ -2,12 +2,16 @@ package ch.uzh.ifi.hase.soprafs24.rest.dto;
 
 import ch.uzh.ifi.hase.soprafs24.constant.UserStatus;
 
+import java.util.Date;
+
 public class UserGetDTO {
 
   private Long id;
   private String name;
   private String username;
   private UserStatus status;
+  private String token;
+  private Date creationDate;
 
   public Long getId() {
     return id;
@@ -40,4 +44,21 @@ public class UserGetDTO {
   public void setStatus(UserStatus status) {
     this.status = status;
   }
+
+    public String getToken() { // Add getter
+        return token;
+    }
+
+    public void setToken(String token) { // Add setter
+        this.token = token;
+    }
+
+    public Date getCreationDate() { // Add getter
+        return creationDate;
+    }
+
+    public void setCreationDate(Date creationDate) { // Add setter
+        this.creationDate = creationDate;
+    }
 }
+

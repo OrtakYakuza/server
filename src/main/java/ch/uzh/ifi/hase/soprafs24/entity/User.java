@@ -4,6 +4,7 @@ import ch.uzh.ifi.hase.soprafs24.constant.UserStatus;
 
 import javax.persistence.*;
 import java.io.Serializable;
+import java.util.Date; // date import
 
 /**
  * Internal User Representation
@@ -36,6 +37,16 @@ public class User implements Serializable {
 
   @Column(nullable = false)
   private UserStatus status;
+
+  @Column(nullable = false)
+  private String password;
+
+
+    // added field so that it stores creation date
+
+  @Column(nullable = false)
+  @Temporal(TemporalType.TIMESTAMP) //sets default value
+  private Date creationDate;
 
   public Long getId() {
     return id;
@@ -76,4 +87,21 @@ public class User implements Serializable {
   public void setStatus(UserStatus status) {
     this.status = status;
   }
+
+  //new getter and setter for date
+  public Date getCreationDate() {
+    return creationDate;
+  }
+
+   public void setCreationDate(Date creationDate) {
+    this.creationDate = creationDate;
+  }
+//new getter ans setter for password
+    public String getPassword() {
+        return password;
+    }
+
+    public void setPassword(String password) {
+        this.password = password;
+    }
 }
