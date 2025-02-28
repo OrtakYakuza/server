@@ -3,6 +3,7 @@ package ch.uzh.ifi.hase.soprafs24.service;
 import ch.uzh.ifi.hase.soprafs24.constant.UserStatus;
 import ch.uzh.ifi.hase.soprafs24.entity.User;
 import ch.uzh.ifi.hase.soprafs24.repository.UserRepository;
+import ch.uzh.ifi.hase.soprafs24.rest.dto.UserPostDTO;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -42,7 +43,7 @@ public class UserService {
 
   public User createUser(User newUser) {
     newUser.setToken(UUID.randomUUID().toString());
-    newUser.setStatus(UserStatus.OFFLINE);
+    newUser.setStatus(UserStatus.OFFLINE); // this one should not be online !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
     checkIfUserExists(newUser);
     newUser.setCreationDate(newUser.getCreationDate() != null ? newUser.getCreationDate() : new Date()); // Ensure non-null creationDate
 
@@ -88,7 +89,41 @@ public class UserService {
         }
 
         user.setStatus(UserStatus.ONLINE); // Update status to ONLINE after login
-        userRepository.saveAndFlush(user); // Flush to persist immediately
+        return userRepository.saveAndFlush(user);
+    }
+        // the problem is somewhere here for now showing on/offline //remove line 99 to always be online once logged in
+    public void logoutUser(Long userId) {
+        User user = findById(userId);
+        user.setStatus(UserStatus.OFFLINE);
+        userRepository.saveAndFlush(user);
+    }
+  //find by id method so it can open in s2
 
+    public User findById(Long id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "User with ID " + id + " not found."
+                ));}
+
+
+
+    public void setBirthday(Long userId, Date date) {
+        User user = userRepository.findById(userId)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+        user.setBirthday(date);
+    }
+    public User updateUser(Long id, User userInput) {
+        User user = userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+        if (userInput.getBirthday() != null) {
+            user.setBirthday(userInput.getBirthday()); // update birthday
+        }
+
+        userRepository.saveAndFlush(user); // flush
         return user;
-    }}
+    }
+
+
+
+}

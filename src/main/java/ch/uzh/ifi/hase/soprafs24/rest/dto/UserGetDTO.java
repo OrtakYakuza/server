@@ -12,8 +12,10 @@ public class UserGetDTO {
   private UserStatus status;
   private String token;
   private Date creationDate;
+  private Date birthday;
 
-  public Long getId() {
+
+    public Long getId() {
     return id;
   }
 
@@ -59,6 +61,13 @@ public class UserGetDTO {
 
     public void setCreationDate(Date creationDate) { // Add setter
         this.creationDate = creationDate;
+    }
+
+    public Date getBirthday() {
+        return this.birthday;
+    }
+    public void setBirthday(Date birthday) {
+        this.birthday = birthday;
     }
 }
 

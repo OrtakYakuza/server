@@ -36,17 +36,21 @@ public class User implements Serializable {
   private String token;
 
   @Column(nullable = false)
+  @Enumerated(EnumType.STRING)
   private UserStatus status;
 
   @Column(nullable = false)
   private String password;
-
 
     // added field so that it stores creation date
 
   @Column(nullable = false)
   @Temporal(TemporalType.TIMESTAMP) //sets default value
   private Date creationDate;
+
+  @Column(nullable = true)          //birthday
+  @Temporal(TemporalType.DATE)
+  private Date birthday;
 
   public Long getId() {
     return id;
@@ -104,4 +108,12 @@ public class User implements Serializable {
     public void setPassword(String password) {
         this.password = password;
     }
+
+    public Date getBirthday() {
+        return birthday;
+    }
+    public void setBirthday(Date birthday) {
+        this.birthday = birthday;
+    }
+
 }

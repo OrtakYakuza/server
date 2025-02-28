@@ -1,8 +1,10 @@
 package ch.uzh.ifi.hase.soprafs24.controller;
 
+import ch.uzh.ifi.hase.soprafs24.constant.UserStatus;
 import ch.uzh.ifi.hase.soprafs24.entity.User;
 import ch.uzh.ifi.hase.soprafs24.rest.dto.UserGetDTO;
 import ch.uzh.ifi.hase.soprafs24.rest.dto.UserPostDTO;
+import ch.uzh.ifi.hase.soprafs24.rest.dto.UserPutDTO;
 import ch.uzh.ifi.hase.soprafs24.rest.mapper.DTOMapper;
 import ch.uzh.ifi.hase.soprafs24.service.UserService;
 import ch.uzh.ifi.hase.soprafs24.exceptions.UserAlreadyExistsException;
@@ -41,6 +43,14 @@ public class UserController {
                 .collect(Collectors.toList());
     }
 
+    @GetMapping("/users/{id}")
+    public UserGetDTO getUserById(@PathVariable("id") Long id) {
+        User user = userService.findById(id);
+        return DTOMapper.INSTANCE.convertEntityToUserGetDTO(user);
+
+    }
+    // this one returns DTO user element that frontend expects when looking for user by id(s2)
+
 // trying to fix "an error occurred while posting the data"
     @PostMapping("/login")
     @ResponseStatus(HttpStatus.OK)
@@ -50,10 +60,10 @@ public class UserController {
                 userPostDTO.getUsername(),
                 userPostDTO.getPassword()
         );
+
         return DTOMapper.INSTANCE.convertEntityToUserGetDTO(authenticatedUser);
     }
 // trying to fix "an error occurred while posting the data"
-
 
     @PostMapping ("/users")
     @ResponseStatus(HttpStatus.CREATED)
@@ -63,10 +73,36 @@ public class UserController {
 
         try {
             User createdUser = userService.createUser(userInput);
-            return DTOMapper.INSTANCE.convertEntityToUserGetDTO(createdUser);
+            UserGetDTO responseDTO = DTOMapper.INSTANCE.convertEntityToUserGetDTO(createdUser);
+
+            // Explicitly set token in the response DTO
+            responseDTO.setToken(createdUser.getToken());
+            return responseDTO;
         }
         catch (UserAlreadyExistsException e) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already exists");
         }
     }
+
+
+    @PostMapping("/logout/{userId}")
+    @ResponseStatus(HttpStatus.OK)
+    public void logoutUser(@PathVariable("userId") Long userId) {
+        userService.logoutUser(userId);
+    }
+
+
+    @PutMapping("/users/{id}")
+    @ResponseStatus(HttpStatus.OK)
+    @ResponseBody
+    public UserGetDTO updateUser(@PathVariable("id") Long id, @RequestBody UserPutDTO userPutDTO) {
+        System.out.println("PUT request received for user ID: " + id); // Debugging
+        User userInput = DTOMapper.INSTANCE.convertUserPutDTOtoEntity(userPutDTO);
+        User updatedUser = userService.updateUser(id, userInput);
+        return DTOMapper.INSTANCE.convertEntityToUserGetDTO(updatedUser);
+    }
+
+
+
+
 }
