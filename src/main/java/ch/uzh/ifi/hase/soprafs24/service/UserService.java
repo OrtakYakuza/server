@@ -15,6 +15,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.util.Date;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 /**
@@ -112,9 +113,33 @@ public class UserService {
                 .orElseThrow(() -> new RuntimeException("User not found"));
         user.setBirthday(date);
     }
-    public User updateUser(Long id, User userInput) {
+
+
+
+    public User findByToken(String token) {
+        return userRepository.findByToken(token) // Returns Optional<User>
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Invalid token"));
+    }
+
+
+
+    public User updateUser(Long id, User userInput, User authenticatedUser) {
+      if (!authenticatedUser.getId().equals(id)) {
+          throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "You can only edit your own profile."); //editing profile in general
+      }
+
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+
+      if (userInput.getName() != null && !userInput.getName().equals(user.getName())) {
+          User existingUser = userRepository.findByName(userInput.getName());
+          if (existingUser != null) {
+              throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken"); //editing name
+          }
+          user.setName(userInput.getName());
+      }
+
 
         if (userInput.getBirthday() != null) {
             user.setBirthday(userInput.getBirthday()); // update birthday
@@ -123,6 +148,7 @@ public class UserService {
         userRepository.saveAndFlush(user); // flush
         return user;
     }
+
 
 
 
