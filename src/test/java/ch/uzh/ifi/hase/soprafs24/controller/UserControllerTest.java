@@ -96,7 +96,7 @@ public class UserControllerTest {
 //here we tell mockito what to do
     given(userService.createUser(Mockito.any())).willReturn(user);
 
-    // when/then -> do the request + validate the result  //send fakr request
+    // when // do the request//send fake request
     MockHttpServletRequestBuilder postRequest = post("/users")
         .contentType(MediaType.APPLICATION_JSON)
         .content(asJsonString(userPostDTO));
@@ -145,7 +145,7 @@ public class UserControllerTest {
         user.setToken("1");
 
         given(userService.findByToken("valid-token")).willReturn(user);
-        given(userService.findById(1L)).willReturn(user); // Changed to match UserService method
+        given(userService.findById(1L)).willReturn(user);
 
         // when
         MockHttpServletRequestBuilder getRequest = get("/users/1")
@@ -198,9 +198,9 @@ public class UserControllerTest {
         updatedUser.setStatus(UserStatus.ONLINE);
         updatedUser.setBirthday(new Date());
 
-        UserPutDTO userPostDTO = new UserPutDTO(); // Using UserPostDTO as input (adjust if UserPutDTO is intended)
-        userPostDTO.setName("Updated User");
-        userPostDTO.setUsername("updatedUsername");
+        UserPutDTO userPutDTO = new UserPutDTO(); // Using UserPostDTO as input (adjust if UserPutDTO is intended)
+        userPutDTO.setName("Updated User");
+        userPutDTO.setUsername("updatedUsername");
 
         given(userService.findByToken("valid-token")).willReturn(authUser);
         given(userService.updateUser(Mockito.any(), Mockito.any(), Mockito.any())).willReturn(updatedUser);
@@ -209,13 +209,13 @@ public class UserControllerTest {
         MockHttpServletRequestBuilder putRequest = put("/users/1")
                 .contentType(MediaType.APPLICATION_JSON)
                 .header("Authorization", "Bearer valid-token")
-                .content(asJsonString(userPostDTO));
+                .content(asJsonString(userPutDTO));
 
         // then
         mockMvc.perform(putRequest)
-                .andExpect(status().isOk()) // Changed to isOk to match your controller's 200 response
-                .andExpect(jsonPath("$.name", is(updatedUser.getName())))
-                .andExpect(jsonPath("$.username", is(updatedUser.getUsername())));
+                .andExpect(status().isNoContent()); //Change herre from isOK() to isNoContent() (200 ->204)
+                //.andExpect(jsonPath("$.name", is(updatedUser.getName())))  //commented out since there is no response
+               //.andExpect(jsonPath("$.username", is(updatedUser.getUsername())));
     }
 
     @Test

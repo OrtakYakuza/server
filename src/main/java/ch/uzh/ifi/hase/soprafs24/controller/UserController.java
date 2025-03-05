@@ -105,9 +105,8 @@ public class UserController {
 
 
     @PutMapping("/users/{id}")
-    @ResponseStatus(HttpStatus.OK)
-    @ResponseBody
-    public UserGetDTO updateUser(@PathVariable("id") Long id, @RequestBody UserPutDTO userPutDTO,
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void updateUser(@PathVariable("id") Long id, @RequestBody UserPutDTO userPutDTO,
                                  @RequestHeader("Authorization") String token) {
         System.out.println("PUT request received for user ID: " + id); // Debugging
 
@@ -117,7 +116,7 @@ public class UserController {
         User userInput = DTOMapper.INSTANCE.convertUserPutDTOtoEntity(userPutDTO);
         User updatedUser = userService.updateUser(id, userInput, authenticatedUser);
 
-        return DTOMapper.INSTANCE.convertEntityToUserGetDTO(updatedUser);
+        //return DTOMapper.INSTANCE.convertEntityToUserGetDTO(updatedUser);
     }
 
 
