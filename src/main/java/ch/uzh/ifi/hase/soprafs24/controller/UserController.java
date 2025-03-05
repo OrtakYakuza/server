@@ -37,26 +37,15 @@ public class UserController {
     @GetMapping("/users")
     @ResponseStatus(HttpStatus.OK)
     @ResponseBody
-    public List<UserGetDTO> getUsers(@RequestHeader("Authorization") String authorizationHeader) {
-        // Validate authorization header format
-        if (authorizationHeader == null || !authorizationHeader.startsWith("Bearer ")) {
-            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Missing or invalid authorization header");
-        }
-        // Extract and validate token using existing service method
-        String token = authorizationHeader.substring(7);
-        userService.findByToken(token); // Throws UNAUTHORIZED if invalid
-
+    public List<UserGetDTO> getUsers() {
         return userService.getUsers().stream()
                 .map(user -> DTOMapper.INSTANCE.convertEntityToUserGetDTO(user))
                 .collect(Collectors.toList());
     }
 
+
     @GetMapping("/users/{id}")
-    public UserGetDTO getUserById(@PathVariable("id") Long id, @RequestHeader("Authorization") String token) {
-
-        String authToken = token.replace("Bearer ", "");
-        User authenticatedUser = userService.findByToken(authToken);   //JWT
-
+    public UserGetDTO getUserById(@PathVariable("id") Long id) {
         User user = userService.findById(id);
         return DTOMapper.INSTANCE.convertEntityToUserGetDTO(user);
 

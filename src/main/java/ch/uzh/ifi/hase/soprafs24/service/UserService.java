@@ -132,12 +132,12 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
 
 
-      if (userInput.getName() != null && !userInput.getName().equals(user.getName())) {
-          User existingUser = userRepository.findByName(userInput.getName());
+      if (userInput.getUsername() != null && !userInput.getUsername().equals(user.getUsername())){
+          User existingUser = userRepository.findByUsername(userInput.getUsername());
           if (existingUser != null) {
               throw new ResponseStatusException(HttpStatus.CONFLICT, "Username already taken"); //editing name
           }
-          user.setName(userInput.getName());
+          user.setUsername(userInput.getUsername());
       }
 
 
