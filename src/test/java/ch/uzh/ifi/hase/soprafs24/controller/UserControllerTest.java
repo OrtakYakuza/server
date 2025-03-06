@@ -54,7 +54,7 @@ public class UserControllerTest {
     user.setName("Firstname Lastname");
     user.setUsername("firstname@lastname");
     user.setStatus(UserStatus.OFFLINE);
-    user.setToken("1");   // testing for Token
+    user.setToken("valid-token");   // testing for Token
     user.setCreationDate(new Date());   //testing for date   //added these 3
     user.setPassword("123");   //testing for pw
 
@@ -63,13 +63,13 @@ public class UserControllerTest {
 
     // this mocks the UserService -> we define above what the userService should
     // return when getUsers() is called
-      given(userService.findByToken("1")).willReturn(user);
+      given(userService.findByToken("valid-token")).willReturn(user);
       given(userService.getUsers()).willReturn(allUsers);
 
     // when
       MockHttpServletRequestBuilder getRequest = get("/users")
               .contentType(MediaType.APPLICATION_JSON)
-              .header("Authorization", "Bearer 1"); // Add this to be able to test with auth rights
+              .header("Authorization", "Bearer valid-token"); // Add this to be able to test with auth rights
     // then
     mockMvc.perform(getRequest).andExpect(status().isOk())
         .andExpect(jsonPath("$", hasSize(1)))
@@ -85,7 +85,7 @@ public class UserControllerTest {
     user.setId(1L);
     user.setName("Test User");
     user.setUsername("testUsername");
-    user.setToken("1");
+    user.setToken("valid-token");
     user.setPassword("123");
     user.setStatus(UserStatus.ONLINE);
 
@@ -142,7 +142,7 @@ public class UserControllerTest {
         user.setStatus(UserStatus.ONLINE);
         user.setCreationDate(new Date());
         user.setBirthday(new Date());
-        user.setToken("1");
+        user.setToken("valid-token");
 
         given(userService.findByToken("valid-token")).willReturn(user);
         given(userService.findById(1L)).willReturn(user);
@@ -164,7 +164,7 @@ public class UserControllerTest {
     @Test
     public void getUser_invalidUser_returnsNotFound() throws Exception {
         // given
-        String validToken = "1";
+        String validToken = "valid-token";
         User mockUser = new User();
         mockUser.setToken(validToken);
 
